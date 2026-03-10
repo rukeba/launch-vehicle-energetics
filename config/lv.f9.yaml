@@ -1,0 +1,52 @@
+# Launch Vehicle Parameters derived from public sources.
+# Source: https://en.wikipedia.org/wiki/Falcon_9
+# Accessed: March 2026
+
+class: rocket.BaseRocket
+args:
+  name: Falcon 9
+  #cx: 0.15
+  cx_profile:
+    # Typical Cx profile for a launch vehicle, Key: Mach number, Value: Cx coefficient
+    0.0: 0.15
+    0.7: 0.15
+    0.9: 0.25 # Start of transonic jump
+    1.0: 0.45
+    1.2: 0.50 # Peak drag
+    1.5: 0.40
+    2.0: 0.30
+    3.0: 0.25
+    5.0: 0.20
+  max_q: 35_000 # Pa
+stages:
+- class: rocket.BaseRocketStage
+  t: 0
+  args:
+    mass_dry: 22_200
+    mass_propellant: 410_900
+    impulse_spec_sea_level: 282
+    impulse_spec_vacuum: 311
+    thrust_sea_level: 7_605_000
+    thrust_vacuum: 8_829_000
+    height: 42.6
+    diameter: 3.66
+- class: rocket.BaseRocketStage
+  t: 150
+  args:
+    mass_dry: 4_000
+    mass_propellant: 107_500
+    impulse_spec_vacuum: 348
+    thrust_sea_level: 845_000
+    thrust_vacuum: 981_000
+    height: 12.6
+    diameter: 3.66
+- class: rocket.BaseRocketStage
+  t: 550
+  args:
+    mass_dry: 12_800
+    mass_propellant: 0
+    impulse_spec_vacuum: 0
+    thrust_sea_level: 0
+    thrust_vacuum: 0
+    height: 13.3
+    diameter: 5.3

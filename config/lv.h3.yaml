@@ -1,0 +1,67 @@
+# Launch Vehicle Parameters derived from public sources.
+# Source: https://en.wikipedia.org/wiki/H3_(rocket)
+# Accessed: March 2026
+
+class: rocket.BaseRocket
+args:
+  name: JAXA H3-22S
+  cx_profile:
+    0.0: 0.16
+    0.7: 0.16
+    0.9: 0.22
+    1.0: 0.40
+    1.2: 0.48
+    1.5: 0.38
+    2.0: 0.30
+    3.0: 0.25
+    5.0: 0.20
+  max_q: 35_000 # Pa
+stages:
+# Stage 1: core + 2×SRB-3 active at liftoff (t=0..120 SRB burn), SRB jettison at 120s
+- class: rocket.BaseRocketStage
+  t: 0
+  args:
+    mass_dry: 44_400            # kg  (core dry + SRB inert mass x2)
+    mass_propellant: 357_000    # kg  (core ~225 t + 2 × SRB prop ~66 t)
+    impulse_spec_sea_level: 426 # no data, use vacuum value
+    impulse_spec_vacuum: 426    # s
+    thrust_sea_level: 7_542_000 # N
+    thrust_vacuum: 7_900_000    # N
+    height: 33.0                # m
+    diameter: 10.0              # m  (збільшений — враховано SRB у ширині)
+# Stage 2: core (LE-9 only) після відділення SRB (t=120 .. 303)
+- class: rocket.BaseRocketStage
+  t: 120
+  args:
+    mass_dry: 23_200            # kg  (core dry mass без SRB inert)
+    mass_propellant: 141_923    # kg  (залишок core propellant після згоряння 120/325 частини)
+    impulse_spec_sea_level: 426 # no data, use vacuum value
+    impulse_spec_vacuum: 426    # s
+    thrust_sea_level: 2_944_000 # N
+    thrust_vacuum: 2_942_000    # N
+    height: 33.0
+    diameter: 5.27
+# Stage 3: другий ступінь (LE-5B-3) + супутник в складі до відділення (запалення t=325, працює безперервно)
+- class: rocket.BaseRocketStage
+  t: 325
+  args:
+    mass_dry: 7_000            # kg  (upper-stage dry ≈3_000 + satellite dry ≈4_000)
+    mass_propellant: 23_000    # kg
+    impulse_spec_sea_level: 426 #  s
+    impulse_spec_vacuum: 448   # s
+    thrust_sea_level: 137_000  # N
+    thrust_vacuum: 137_000     # N
+    height: 12.6               # m   (вища — двигун + фейрінг + супутник)
+    diameter: 5.27
+# Payload: тільки супутник (після відділення)
+- class: rocket.BaseRocketStage
+  t: 1724
+  args:
+    mass_dry: 4_000            # kg  (реалістичніша маса супутника ніж 12_800)
+    mass_propellant: 0
+    impulse_spec_sea_level: 0
+    impulse_spec_vacuum: 0
+    thrust_sea_level: 0
+    thrust_vacuum: 0
+    height: 3.5                # m   (тільки супутник)
+    diameter: 3.0

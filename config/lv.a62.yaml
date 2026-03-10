@@ -1,0 +1,71 @@
+# Launch Vehicle Parameters derived from public sources.
+# Source: https://en.wikipedia.org/wiki/Ariane_6
+# Accessed: March 2026
+
+class: rocket.BaseRocket
+args:
+  name: Ariane 62
+  cx_profile:
+    # Typical Cx profile for a launch vehicle, Key: Mach number, Value: Cx coefficient
+    0.0: 0.15
+    0.7: 0.15
+    0.9: 0.25 # Start of transonic drag peak
+    1.0: 0.45
+    1.2: 0.50 # Peak drag
+    1.5: 0.40
+    2.0: 0.30
+    3.0: 0.25
+    5.0: 0.20
+  max_q: 35_000 # Pa
+stages:
+# Stage 1: Core (LLPM) + 2x P120C Solid Rocket Boosters active at liftoff (t=0..135s)
+- class: rocket.BaseRocketStage
+  t: 0
+  args:
+    mass_dry: 45_000             # Core dry mass (23,000 kg) + 2x P120C dry mass (2x 11,000 kg)
+    mass_propellant: 424_000     # Core propellant (140,000 kg) + 2x P120C propellant (2x 142,000 kg)
+    impulse_spec_sea_level: 265  # Estimated combined Isp at sea level for SRBs + Core
+    impulse_spec_vacuum: 295     # Estimated combined Isp in vacuum
+    thrust_sea_level: 7_960_000  # 2x 3,500,000 N (SRB estimate SL) + 960,000 N (Core SL)
+    thrust_vacuum: 10_371_000    # 2x 4,500,000 N (SRB avg vac) + 1,371,000 N (Core vac)
+    height: 63.0                 # Total launcher height
+    diameter: 12.2               # Core diameter (5.4m) + 2x SRB diameter (3.4m each)
+
+# Stage 2: Core (LLPM - Vulcain 2.1) continuing after SRB jettison (t=135..468s)
+- class: rocket.BaseRocketStage
+  t: 130
+  args:
+    mass_dry: 23_000             # Core dry mass only
+    mass_propellant: 99_616      # Remaining core propellant (140,000 kg total - ~40,384 kg burned in first 135s)
+    impulse_spec_sea_level: 318  # Vulcain 2.1 sea level Isp
+    impulse_spec_vacuum: 432     # Vulcain 2.1 vacuum Isp
+    thrust_sea_level: 960_000    # Vulcain 2.1 sea level thrust
+    thrust_vacuum: 1_371_000     # Vulcain 2.1 vacuum thrust
+    height: 32.0                 # Core stage height
+    diameter: 5.4                # Core stage diameter
+
+# Stage 3: Upper Stage (ULPM - Vinci) + Payload (t=468..1368s)
+- class: rocket.BaseRocketStage
+  t: 450
+  args:
+    mass_dry: 9_500              # Upper stage dry mass (~5,000 kg) + Payload/Fairing (~4,500 kg)
+    mass_propellant: 31_000      # Upper stage propellant capacity
+    impulse_spec_sea_level: 457  # Vinci vacuum Isp (operates in vacuum)
+    impulse_spec_vacuum: 457     # Vinci vacuum Isp
+    thrust_sea_level: 180_000    # Vinci vacuum thrust
+    thrust_vacuum: 180_000       # Vinci vacuum thrust
+    height: 15.0                 # Upper stage + Fairing height
+    diameter: 5.4                # Upper stage diameter
+
+# Payload: Orbit insertion (After Vinci burn)
+- class: rocket.BaseRocketStage
+  t: 1350
+  args:
+    mass_dry: 6_000              # Payload mass (e.g., typical GTO mission)
+    mass_propellant: 0
+    impulse_spec_sea_level: 0
+    impulse_spec_vacuum: 0
+    thrust_sea_level: 0
+    thrust_vacuum: 0
+    height: 5.0                  # Payload envelope height
+    diameter: 4.0                # Payload envelope diameter
