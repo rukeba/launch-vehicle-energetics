@@ -279,45 +279,71 @@ if __name__ == "__main__":
     mission_report = analyzer.calculate(target_orbit_km)
 
     # 5. Print results (presentation layer)
-    print(f"=== PRE-FLIGHT ANALYSIS REPORT: {rocket.name} ===")
-    print(f"Target Orbit Altitude: {mission_report.target_altitude_m / 1000:.1f} km")
-    print("-" * 60)
+    print()
+    print("=" * 70)
+    print(f"  LAUNCH VEHICLE ENERGETICS ANALYSIS: {rocket.name.upper()}")
+    print("=" * 70)
+    print()
 
-    # Speed explanation block
+    # Mission Parameters
+    print("MISSION PARAMETERS")
+    print("-" * 70)
+    print(f"  Target Orbit Altitude:        {mission_report.target_altitude_m / 1000:>8.1f} km")
+    print()
+
+    # Energy Requirements
     v_orb = mission_report.orbital_velocity_pure
     v_req = mission_report.required_delta_v
-    v_penalty = v_req - v_orb # Purely mathematical difference highlighting the altitude contribution
+    v_penalty = v_req - v_orb
 
-    print(f"1. Orbital Velocity (Kinetic):       {v_orb:.2f} m/s")
-    print(f"   (Speed needed to stay in orbit)")
-    print(f"2. Altitude Penalty (Potential):    ~{v_penalty:.2f} m/s (equivalent)")
-    print(f"   (Energy cost to climb to {mission_report.target_altitude_m / 1000:.0f} km)")
-    print(f"------------------------------------------------------------")
-    print(f"TOTAL CHARACTERISTIC VELOCITY:       {v_req:.2f} m/s")
-    print(f"(Target Delta-V for Solver)")
-    print("-" * 60)
+    print("ENERGY REQUIREMENTS")
+    print("-" * 70)
+    print(f"  Orbital Velocity (v_orb):     {v_orb:>8.2f} m/s")
+    print(f"  Altitude Penalty (Δv_pot):    {v_penalty:>8.2f} m/s")
+    print("  " + "-" * 50)
+    print(f"  TOTAL Δv Required:            {v_req:>8.2f} m/s")
+    print()
 
+    # Error handling
     if mission_report.error_message:
-        print(f"[!] CRITICAL: {mission_report.error_message}")
+        print("ERROR")
+        print("-" * 70)
+        print(f"  ⚠️  {mission_report.error_message}")
+        print()
+        sys.exit(1)
 
-    # Print ideal time
+    # Results - Ideal Case
+    print("IDEAL CASE (Vacuum, No Losses)")
+    print("-" * 70)
     if mission_report.ideal_time:
-        print(f"Theoretical Ideal Time (Vacuum, No Gravity): {mission_report.ideal_time:.1f} s")
+        print(f"  Total Burn Time:              {mission_report.ideal_time:>8.1f} s")
+        print()
+        for s in mission_report.ideal_stages:
+            status = "BURNOUT" if s.is_burnout else "CUTOFF "
+            print(f"    {s.stage_name:<8}  {s.burn_time:6.1f} s  |  Δv: {s.delta_v_gained:7.0f} m/s  |  {status}")
+    else:
+        print("  FAILED - Insufficient Δv")
+    print()
 
-    print("-" * 60)
-
-    # Print real time
+    # Results - Real Case
+    print("REAL CASE (Gravity & Drag Losses)")
+    print("-" * 70)
     if mission_report.real_time:
-        print(f"Estimated Real Time (With Gravity & Drag Losses): {mission_report.real_time:.1f} s")
-        print("Stage Breakdown:")
-        for s in mission_report.real_stages:
-            status = "BURNOUT" if s.is_burnout else "CUTOFF"
-            print(f"  [{s.stage_name}] Time: {s.burn_time:6.1f} s | dV: {s.delta_v_gained:7.0f} m/s | Status: {status}")
+        print(f"  Total Burn Time:              {mission_report.real_time:>8.1f} s")
+        
         if mission_report.ideal_time:
             loss = mission_report.real_time - mission_report.ideal_time
-            print(f"\nTime Penalty due to Gravity & Drag: +{loss:.1f} s")
+            loss_pct = (loss / mission_report.ideal_time) * 100
+            print(f"  Time Penalty:                  {loss:>7.1f} s  (+{loss_pct:.1f}%)")
+        
+        print()
+        for s in mission_report.real_stages:
+            status = "BURNOUT" if s.is_burnout else "CUTOFF "
+            print(f"    {s.stage_name:<8}  {s.burn_time:6.1f} s  |  Δv: {s.delta_v_gained:7.0f} m/s  |  {status}")
     else:
-        print("Estimated Real Time: FAILED to reach orbit.")
-        print("Last calculated state:")
+        print("  FAILED - Gravity losses prevent orbit")
+        print()
         total_dv = sum(s.delta_v_gained for s in mission_report.real_stages)
-        print(f"  Max Velocity Achieved: {total_dv:.1f} m/s")
+        print(f"  Max Δv Achieved:              {total_dv:>8.1f} m/s")
+    print()
+    print("=" * 70)
